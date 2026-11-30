@@ -1,5 +1,5 @@
 {
-  "lastUpdate": "2026-11-17",
+  "lastUpdate": "2026-12-01",
   "data": [
     {
       "timestamp": "2025-12-31T19:16:46+07:00",
@@ -1456,6 +1456,48 @@
       "nomorRumah": "1",
       "namaPemilik": "Mohammad Reshki Maulana",
       "jumlahPembayaran": 1000000
+    },
+    {
+      "timestamp": "2026-11-17T18:22:19+07:00",
+      "blok": "C",
+      "nomorRumah": "9",
+      "namaPemilik": "Sunyata",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-11-19T20:17:04+07:00",
+      "blok": "E",
+      "nomorRumah": "3",
+      "namaPemilik": "Deden P.",
+      "jumlahPembayaran": 500000
+    },
+    {
+      "timestamp": "2026-11-25T14:19:44+07:00",
+      "blok": "C",
+      "nomorRumah": "6",
+      "namaPemilik": "Andi Medika Satria",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-11-25T14:40:14+07:00",
+      "blok": "F",
+      "nomorRumah": "1",
+      "namaPemilik": "Widdesto Ari",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-11-27T16:41:11+07:00",
+      "blok": "E",
+      "nomorRumah": "8",
+      "namaPemilik": "Fajar Dwi Bayu Aji",
+      "jumlahPembayaran": 500000
+    },
+    {
+      "timestamp": "2026-12-01T04:59:35+07:00",
+      "blok": "D",
+      "nomorRumah": "10",
+      "namaPemilik": "Andika Amri",
+      "jumlahPembayaran": 250000
     }
   ]
 }
