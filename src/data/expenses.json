@@ -1,5 +1,5 @@
 {
-  "lastUpdate": "2026-11-17",
+  "lastUpdate": "2026-12-01",
   "rutin": [
     {
       "keterangan": "Sisa Kas 2025",
@@ -8,7 +8,7 @@
     },
     {
       "keterangan": "Total Iuran Warga 2026",
-      "masuk": 119450000,
+      "masuk": 121450000,
       "keluar": null
     },
     {
@@ -80,7 +80,7 @@
   "insidental": [
     {
       "keterangan": "sisa uang (potong biaya rutin)",
-      "masuk": 122812928,
+      "masuk": 124812928,
       "keluar": null,
       "tanggal": "2026-01-01",
       "kategori": ""
@@ -574,11 +574,39 @@
       "keluar": 300000,
       "tanggal": "2026-11-15",
       "kategori": "Operational"
+    },
+    {
+      "keterangan": "babinsa 2026",
+      "masuk": null,
+      "keluar": 1000000,
+      "tanggal": "2026-11-25",
+      "kategori": "Operational"
+    },
+    {
+      "keterangan": "beli lampu jalan",
+      "masuk": null,
+      "keluar": 1163000,
+      "tanggal": "2026-11-26",
+      "kategori": "Operational"
+    },
+    {
+      "keterangan": "satpam kasbon (haery)",
+      "masuk": null,
+      "keluar": 200000,
+      "tanggal": "2026-11-20",
+      "kategori": "Operational"
+    },
+    {
+      "keterangan": "sumbangan samudra fest",
+      "masuk": null,
+      "keluar": 500000,
+      "tanggal": "2026-11-18",
+      "kategori": "Operational"
     }
   ],
   "summary": {
-    "totalMasuk": 142562928,
-    "totalKeluar": 73020018,
-    "sisaAnggaran": 69542910
+    "totalMasuk": 144562928,
+    "totalKeluar": 75883018,
+    "sisaAnggaran": 68679910
   }
 }
