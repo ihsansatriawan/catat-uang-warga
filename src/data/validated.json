@@ -937,7 +937,7 @@
       "blok": "C",
       "nomorRumah": "1",
       "namaPemilik": "Bimo Andono",
-      "jumlahPembayaran": 4250000
+      "jumlahPembayaran": 3000000
     },
     {
       "timestamp": "2026-07-12T14:19:36+07:00",
@@ -1497,6 +1497,13 @@
       "blok": "D",
       "nomorRumah": "10",
       "namaPemilik": "Andika Amri",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-12-01T08:56:09+07:00",
+      "blok": "C",
+      "nomorRumah": "2",
+      "namaPemilik": "Siti Munifah",
       "jumlahPembayaran": 250000
     }
   ]
