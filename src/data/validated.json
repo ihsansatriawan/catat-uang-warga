@@ -1,5 +1,5 @@
 {
-  "lastUpdate": "2026-12-03",
+  "lastUpdate": "2026-12-09",
   "data": [
     {
       "timestamp": "2025-12-31T19:16:46+07:00",
@@ -1518,6 +1518,41 @@
       "blok": "D",
       "nomorRumah": "3",
       "namaPemilik": "Giyono",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-12-04T16:48:23+07:00",
+      "blok": "D",
+      "nomorRumah": "6",
+      "namaPemilik": "Andi Supandi",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-12-06T08:55:44+07:00",
+      "blok": "D",
+      "nomorRumah": "1",
+      "namaPemilik": "Luthfi Rianhar",
+      "jumlahPembayaran": 750000
+    },
+    {
+      "timestamp": "2026-12-07T11:50:07+07:00",
+      "blok": "F",
+      "nomorRumah": "10",
+      "namaPemilik": "Lili Deviani",
+      "jumlahPembayaran": 1250000
+    },
+    {
+      "timestamp": "2026-12-07T15:28:38+07:00",
+      "blok": "E",
+      "nomorRumah": "5",
+      "namaPemilik": "Wiwi Dewi Murni",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-12-09T06:31:15+07:00",
+      "blok": "F",
+      "nomorRumah": "6",
+      "namaPemilik": "Thomas",
       "jumlahPembayaran": 250000
     }
   ]
