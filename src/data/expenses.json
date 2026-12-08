@@ -1,5 +1,5 @@
 {
-  "lastUpdate": "2026-12-03",
+  "lastUpdate": "2026-12-09",
   "rutin": [
     {
       "keterangan": "Sisa Kas 2025",
@@ -8,7 +8,7 @@
     },
     {
       "keterangan": "Total Iuran Warga 2026",
-      "masuk": 120950000,
+      "masuk": 123700000,
       "keluar": null
     },
     {
@@ -80,7 +80,7 @@
   "insidental": [
     {
       "keterangan": "sisa uang (potong biaya rutin)",
-      "masuk": 124312928,
+      "masuk": 127062928,
       "keluar": null,
       "tanggal": "2026-01-01",
       "kategori": ""
@@ -602,11 +602,32 @@
       "keluar": 500000,
       "tanggal": "2026-11-18",
       "kategori": "Operational"
+    },
+    {
+      "keterangan": "jasa ganti lampu jalan",
+      "masuk": null,
+      "keluar": 400000,
+      "tanggal": "2026-12-04",
+      "kategori": "Operational"
+    },
+    {
+      "keterangan": "bensin pemotong rumput",
+      "masuk": null,
+      "keluar": 24000,
+      "tanggal": "2026-12-05",
+      "kategori": "Operational"
+    },
+    {
+      "keterangan": "satpam kasbon (haery)",
+      "masuk": null,
+      "keluar": 200000,
+      "tanggal": "2026-12-08",
+      "kategori": "Operational"
     }
   ],
   "summary": {
-    "totalMasuk": 144062928,
-    "totalKeluar": 75883018,
-    "sisaAnggaran": 68179910
+    "totalMasuk": 146812928,
+    "totalKeluar": 76507018,
+    "sisaAnggaran": 70305910
   }
 }
