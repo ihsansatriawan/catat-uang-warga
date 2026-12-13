@@ -1,5 +1,5 @@
 {
-  "lastUpdate": "2026-12-09",
+  "lastUpdate": "2026-12-14",
   "rutin": [
     {
       "keterangan": "Sisa Kas 2025",
@@ -8,7 +8,7 @@
     },
     {
       "keterangan": "Total Iuran Warga 2026",
-      "masuk": 123700000,
+      "masuk": 128200000,
       "keluar": null
     },
     {
@@ -80,7 +80,7 @@
   "insidental": [
     {
       "keterangan": "sisa uang (potong biaya rutin)",
-      "masuk": 127062928,
+      "masuk": 131562928,
       "keluar": null,
       "tanggal": "2026-01-01",
       "kategori": ""
@@ -626,8 +626,8 @@
     }
   ],
   "summary": {
-    "totalMasuk": 146812928,
+    "totalMasuk": 151312928,
     "totalKeluar": 76507018,
-    "sisaAnggaran": 70305910
+    "sisaAnggaran": 74805910
   }
 }
