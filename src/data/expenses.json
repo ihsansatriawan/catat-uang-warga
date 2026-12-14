@@ -69,7 +69,7 @@
     {
       "keterangan": "Security December",
       "masuk": null,
-      "keluar": null
+      "keluar": 1300000
     },
     {
       "keterangan": "sisa saldo 17an 2025",
@@ -80,7 +80,7 @@
   "insidental": [
     {
       "keterangan": "sisa uang (potong biaya rutin)",
-      "masuk": 133312928,
+      "masuk": 132012928,
       "keluar": null,
       "tanggal": "2026-01-01",
       "kategori": ""
@@ -627,7 +627,7 @@
   ],
   "summary": {
     "totalMasuk": 153062928,
-    "totalKeluar": 76507018,
-    "sisaAnggaran": 76555910
+    "totalKeluar": 77807018,
+    "sisaAnggaran": 75255910
   }
 }
