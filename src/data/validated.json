@@ -1,5 +1,5 @@
 {
-  "lastUpdate": "2026-12-15",
+  "lastUpdate": "2026-12-18",
   "data": [
     {
       "timestamp": "2025-12-31T19:16:46+07:00",
@@ -1610,6 +1610,20 @@
       "nomorRumah": "5",
       "namaPemilik": "Ken Garda Pinilih",
       "jumlahPembayaran": 500000
+    },
+    {
+      "timestamp": "2026-12-17T07:15:35+07:00",
+      "blok": "C",
+      "nomorRumah": "6",
+      "namaPemilik": "Andi Medika Satria",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-12-17T19:34:16+07:00",
+      "blok": "F",
+      "nomorRumah": "3",
+      "namaPemilik": "Herdhana Prayana Dipura",
+      "jumlahPembayaran": 1500000
     }
   ]
 }
