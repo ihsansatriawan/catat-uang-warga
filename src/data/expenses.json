@@ -1,5 +1,5 @@
 {
-  "lastUpdate": "2026-12-15",
+  "lastUpdate": "2026-12-18",
   "rutin": [
     {
       "keterangan": "Sisa Kas 2025",
@@ -8,7 +8,7 @@
     },
     {
       "keterangan": "Total Iuran Warga 2026",
-      "masuk": 129950000,
+      "masuk": 131700000,
       "keluar": null
     },
     {
@@ -80,7 +80,7 @@
   "insidental": [
     {
       "keterangan": "sisa uang (potong biaya rutin)",
-      "masuk": 132012928,
+      "masuk": 133762928,
       "keluar": null,
       "tanggal": "2026-01-01",
       "kategori": ""
@@ -623,11 +623,25 @@
       "keluar": 200000,
       "tanggal": "2026-12-08",
       "kategori": "Operational"
+    },
+    {
+      "keterangan": "bensin pemotong rumput",
+      "masuk": null,
+      "keluar": 24000,
+      "tanggal": "2026-12-17",
+      "kategori": "Operational"
+    },
+    {
+      "keterangan": "jasa kebersihan komplek (pak nanang)",
+      "masuk": null,
+      "keluar": 300000,
+      "tanggal": "2026-12-17",
+      "kategori": "Operational"
     }
   ],
   "summary": {
-    "totalMasuk": 153062928,
-    "totalKeluar": 77807018,
-    "sisaAnggaran": 75255910
+    "totalMasuk": 154812928,
+    "totalKeluar": 78131018,
+    "sisaAnggaran": 76681910
   }
 }
