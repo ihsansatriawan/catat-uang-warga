@@ -1651,6 +1651,13 @@
       "blok": "D",
       "nomorRumah": "8",
       "namaPemilik": "Denny",
+      "jumlahPembayaran": 900000
+    },
+    {
+      "timestamp": "2026-12-27T14:54:51+07:00",
+      "blok": "D",
+      "nomorRumah": "5",
+      "namaPemilik": "Ken Garda Pinilih",
       "jumlahPembayaran": 750000
     }
   ]
