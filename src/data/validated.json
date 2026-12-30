@@ -1666,6 +1666,20 @@
       "nomorRumah": "3",
       "namaPemilik": "Giyono",
       "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-12-30T10:33:35+07:00",
+      "blok": "D",
+      "nomorRumah": "1",
+      "namaPemilik": "Luthfi Rianhar",
+      "jumlahPembayaran": 250000
+    },
+    {
+      "timestamp": "2026-12-30T10:35:56+07:00",
+      "blok": "F",
+      "nomorRumah": "11",
+      "namaPemilik": "Safrudin",
+      "jumlahPembayaran": 1000000
     }
   ]
 }
