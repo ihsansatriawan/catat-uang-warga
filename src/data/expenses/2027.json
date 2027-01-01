@@ -1,10 +1,89 @@
 {
-  "lastUpdate": null,
-  "rutin": [],
-  "insidental": [],
+  "lastUpdate": "2027-01-02",
+  "rutin": [
+    {
+      "keterangan": "Sisa Kas 2026",
+      "masuk": 83581910,
+      "keluar": null
+    },
+    {
+      "keterangan": "Total Iuran Warga 2027",
+      "masuk": 250000,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security Januari",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security Februari",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security Maret",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security April",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security Mei",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security Juni",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security Juli",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security Agustus",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security September",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security October",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security November",
+      "masuk": null,
+      "keluar": null
+    },
+    {
+      "keterangan": "Security December",
+      "masuk": null,
+      "keluar": null
+    }
+  ],
+  "insidental": [
+    {
+      "keterangan": "sisa uang (potong biaya rutin)",
+      "masuk": 83831910,
+      "keluar": null,
+      "tanggal": "2027-01-01",
+      "kategori": ""
+    }
+  ],
   "summary": {
-    "totalMasuk": 0,
+    "totalMasuk": 83831910,
     "totalKeluar": 0,
-    "sisaAnggaran": 0
+    "sisaAnggaran": 83831910
   }
 }
