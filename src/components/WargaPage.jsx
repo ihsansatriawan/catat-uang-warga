@@ -1,12 +1,14 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { getResident } from '../data/helpers'
+import { useTahun } from '../hooks/useTahun'
 import DashboardView from './DashboardView'
 import PaymentInfoCard from './PaymentInfoCard'
 
 export default function WargaPage() {
   const { blok, nomorRumah } = useParams()
   const navigate = useNavigate()
-  const resident = getResident(blok, nomorRumah)
+  const [tahun, setTahun] = useTahun()
+  const resident = getResident(blok, nomorRumah, tahun)
 
   if (!resident) {
     return (
@@ -18,7 +20,7 @@ export default function WargaPage() {
             <br />Berikut panduannya:
           </p>
 
-          <PaymentInfoCard blok={blok} nomorRumah={nomorRumah} />
+          <PaymentInfoCard blok={blok} nomorRumah={nomorRumah} tahun={tahun} />
 
           <button
             onClick={() => navigate('/')}
@@ -31,5 +33,12 @@ export default function WargaPage() {
     )
   }
 
-  return <DashboardView resident={resident} onBack={() => navigate('/')} />
+  return (
+    <DashboardView
+      resident={resident}
+      tahun={tahun}
+      onChangeTahun={setTahun}
+      onBack={() => navigate('/')}
+    />
+  )
 }

@@ -8,20 +8,27 @@ import {
   formatRupiah,
 } from '../data/helpers'
 import { trackEvent } from '../utils/tracking'
+import { useTahun } from '../hooks/useTahun'
+import TahunSwitcher from './TahunSwitcher'
 
 export default function ExpensesView() {
   const [selectedCategory, setSelectedCategory] = useState('')
   const [copied, setCopied] = useState(false)
   const [rutinOpen, setRutinOpen] = useState(false)
   const [insidentalOpen, setInsidentalOpen] = useState(false)
+  const [tahun, setTahun] = useTahun()
 
   useEffect(() => {
     trackEvent('open_expenses')
   }, [])
 
-  const expenses = useMemo(() => getExpenses(), [])
-  const categories = useMemo(() => getExpenseCategories(), [])
-  const broadcastMessage = useMemo(() => generateExpenseBroadcastMessage(), [])
+  useEffect(() => {
+    setSelectedCategory('')
+  }, [tahun])
+
+  const expenses = useMemo(() => getExpenses(tahun), [tahun])
+  const categories = useMemo(() => getExpenseCategories(tahun), [tahun])
+  const broadcastMessage = useMemo(() => generateExpenseBroadcastMessage(tahun), [tahun])
 
   const lastUpdated = useMemo(() => {
     const raw = expenses.lastUpdate
@@ -102,7 +109,7 @@ export default function ExpensesView() {
         </Link>
         <div className="flex-1 text-center">
           <span className="font-heading font-bold text-sm text-slate-dark/50">
-            Pengeluaran 2026
+            Pengeluaran {tahun}
           </span>
         </div>
         <Wallet size={20} strokeWidth={2.5} className="text-green" />
@@ -111,6 +118,10 @@ export default function ExpensesView() {
       {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto safe-x">
         <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
+
+          <div className="flex justify-end animate-slide-up stagger-1">
+            <TahunSwitcher tahun={tahun} onChange={setTahun} label="Tahun Buku" />
+          </div>
 
           {/* Summary Card */}
           <div className="bg-white border-2 border-slate-dark rounded-3xl shadow-hard overflow-hidden animate-slide-up stagger-1">

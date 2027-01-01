@@ -1,14 +1,17 @@
 import { MessageCircle } from 'lucide-react'
+import { formatRupiah } from '../data/helpers'
+import { getDefaultYear, getMonthlyIpl } from '../data/tahun'
 
-export default function PaymentInfoCard({ blok, nomorRumah }) {
+export default function PaymentInfoCard({ blok, nomorRumah, tahun = getDefaultYear() }) {
+  const tarif = getMonthlyIpl(tahun, blok, nomorRumah)
   const waText = blok && nomorRumah
     ? `Saya mencari nomor rumah saya: Blok ${blok} No. ${nomorRumah} namun data tidak ditemukan`
-    : `Halo Pengurus, saya ingin menanyakan info pembayaran IPL 2026`
+    : `Halo Pengurus, saya ingin menanyakan info pembayaran IPL ${tahun}`
 
   return (
     <div className="space-y-4">
       <div className="bg-cream border-2 border-slate-dark/10 rounded-2xl p-4 text-left space-y-2 font-body text-sm text-slate-dark">
-        <p>💰 <strong>Iuran IPL 2026:</strong> Rp 250.000</p>
+        <p>💰 <strong>Iuran IPL {tahun}:</strong> {formatRupiah(tarif)}/bulan</p>
         <p>📱 <strong>Rekening Pembayaran:</strong><br />
           <span className="ml-5">Bank Jago: <span className="font-heading font-bold">503795009221</span></span><br />
           <span className="ml-5">a.n. Ihsan Satriawan</span>

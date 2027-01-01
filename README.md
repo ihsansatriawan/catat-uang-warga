@@ -1,6 +1,6 @@
 # Catat Uang Warga
 
-Web app warga D'Talago Regency untuk mengecek status pembayaran IPL (Iuran Pengelolaan Lingkungan) 2026, transparansi pengeluaran, sampai pendaftaran acara warga.
+Web app warga D'Talago Regency untuk mengecek status pembayaran IPL (Iuran Pengelolaan Lingkungan) multi-tahun, transparansi pengeluaran, sampai pendaftaran acara warga.
 
 🌐 **Live:** https://ipl-talago.netlify.app
 
@@ -41,11 +41,11 @@ spreadsheet setiap halaman dibuka.
 
 ```mermaid
 flowchart LR
-    S1["Spreadsheet IPL<br/>Raw Data · Validated<br/>Transaksi · Kehadiran"]
+    S1["Spreadsheet IPL<br/>Raw Data · Validated<br/>Transaksi 2026/2027 · Kehadiran"]
     S2["Spreadsheet Lomba<br/>tab Lomba"]
     CSV["CSV daftar warga"]
 
-    J12["validated.json<br/>expenses.json"]
+    J12["validated.json<br/>expenses/{tahun}.json"]
     J3["residents.json"]
     APP["React app<br/>ipl-talago.netlify.app"]
 
@@ -102,7 +102,7 @@ project Apps Script dan dua Web App URL berbeda (satu project cuma bisa punya sa
 
 | Spreadsheet | Script | Env var | Panduan |
 |---|---|---|---|
-| IPL (tab Raw Data, Validated, Transaksi, Kehadiran) | `scripts/google-apps-script/Code.gs` | `VITE_ATTENDANCE_ENDPOINT` | [`docs/attendance-apps-script.md`](docs/attendance-apps-script.md) |
+| IPL (tab Raw Data, Validated, Transaksi 2026, Transaksi 2027, Kehadiran) | `scripts/google-apps-script/Code.gs` | `VITE_ATTENDANCE_ENDPOINT` | [`docs/attendance-apps-script.md`](docs/attendance-apps-script.md) |
 | Lomba (tab Lomba) | `scripts/google-apps-script/Lomba.gs` | `VITE_LOMBA_ENDPOINT` | [`docs/lomba-apps-script.md`](docs/lomba-apps-script.md) |
 
 Setup awal sheet IPL ada di [`docs/google-apps-script-setup.md`](docs/google-apps-script-setup.md).
@@ -112,9 +112,20 @@ Setup awal sheet IPL ada di [`docs/google-apps-script-setup.md`](docs/google-app
 
 ## Update Data
 
-Data IPL & pengeluaran ada di `src/data/validated.json` dan `src/data/expenses.json`.
+Data IPL ada di `src/data/validated.json` (satu file untuk semua tahun, tiap record punya
+`tahunIpl`), sedangkan pengeluaran ada di `src/data/expenses/{tahun}.json`.
 **Update sehari-hari tidak perlu buka code sama sekali** — cukup dari Google Sheet.
 Apps Script yang commit sendiri ke GitHub, lalu Netlify auto-deploy.
+
+### Multi-tahun
+
+- Satu spreadsheet dan form yang sama dipakai terus lintas tahun.
+- **Tahun Buku** = tahun kas, dihitung dari tanggal input (`Timestamp`).
+- **Tahun IPL** = tahun tagihan, disimpan di kolom `Tahun IPL` tab Validated (kolom I).
+  Baris 2026 diisi `2026`; baris baru otomatis `2027`. Setoran lintas tahun dipecah
+  manual di Validated (satu baris per Tahun IPL), Raw Data tidak pernah diedit.
+- Tab pengeluaran per tahun: `Transaksi 2026`, `Transaksi 2027`, dst.
+- Tarif dan rumah yang dikecualikan diatur di `src/data/tahun.js`.
 
 ### Alur pengurus: update data pembayaran
 
@@ -123,7 +134,7 @@ flowchart TD
     A["Warga isi Google Form<br/>konfirmasi pembayaran"] --> B["Tab: Raw Data"]
     B --> C{"Pengurus cek bukti transfer,<br/>isi kolom validationStatus"}
     C -->|Invalid| X["Baris diabaikan,<br/>tidak masuk situs"]
-    C -->|Valid| D["Tab: Validated<br/>baris auto-copy via onEdit trigger,<br/>Blok / Nomor rumah / Nama Pemilik ter-parse"]
+    C -->|Valid| D["Tab: Validated<br/>baris auto-copy via onEdit trigger,<br/>Tahun IPL default tahun berjalan; split manual kalau lintas tahun"]
     D --> E["Menu IPL Tools<br/>→ Deploy Data ke Website"]
     E --> F["Apps Script build JSON,<br/>push src/data/validated.json ke main<br/>sebagai commit chore: update data"]
     F --> G["Netlify auto-deploy"]
@@ -139,8 +150,9 @@ Langkah detailnya:
 2. **Pengurus review** bukti transfer, lalu isi kolom `validationStatus` dengan
    `Valid` (atau `Invalid` kalau ditolak).
 3. Baris yang di-set `Valid` **otomatis ter-copy** ke tab **Validated**, lengkap
-   dengan kolom Blok, Nomor rumah, dan Nama Pemilik hasil parsing dari
-   `"E 5. Nama Pemilik"`.
+   dengan kolom Blok, Nomor rumah, Nama Pemilik hasil parsing, dan `Tahun IPL`
+   default `2027`. Kalau setoran itu untuk tunggakan tahun lain atau campuran,
+   ubah `Tahun IPL`/pecah barisnya di Validated (Raw Data tetap satu baris).
 4. Setelah selesai review, klik menu **IPL Tools → Deploy Data ke Website** di
    spreadsheet, konfirmasi **Yes**. Muncul toast berisi jumlah record yang ter-deploy.
 5. Apps Script build JSON-nya dan push ke `main` sebagai commit `chore: update data`.
@@ -150,18 +162,19 @@ Langkah detailnya:
 
 ```mermaid
 flowchart TD
-    A["Pengurus isi Tab: Transaksi<br/>Rutin di kolom A-C,<br/>Insidental di kolom E-I"] --> B["Menu IPL Tools<br/>→ Deploy Pengeluaran ke Website"]
-    B --> C["Apps Script push<br/>src/data/expenses.json ke main"]
+    A["Pengurus isi Tab: Transaksi {tahun}<br/>Rutin di kolom A-C,<br/>Insidental di kolom E-I"] --> B["Menu IPL Tools<br/>→ Deploy Pengeluaran {tahun} ke Website"]
+    B --> C["Apps Script push<br/>src/data/expenses/{tahun}.json ke main"]
     C --> D["Netlify auto-deploy"]
     D --> E["Halaman /pengeluaran ter-update"]
 
     style E fill:#dcfce7,stroke:#22c55e
 ```
 
-1. Isi tab **Transaksi** — tabel Rutin di kolom A–C (Keterangan, Masuk, Keluar),
-   tabel Insidental di kolom E–I (Keterangan, Masuk, Keluar, Tanggal, Kategori).
-2. Klik menu **IPL Tools → Deploy Pengeluaran ke Website**, konfirmasi **Yes**.
-3. Apps Script push `src/data/expenses.json` ke `main` → Netlify deploy ulang.
+1. Isi tab **Transaksi {tahun}** (mis. `Transaksi 2027`) — tabel Rutin di kolom A–C
+   (Keterangan, Masuk, Keluar), tabel Insidental di kolom E–I (Keterangan, Masuk,
+   Keluar, Tanggal, Kategori). Tab 2026 lama di-freeze setelah tutup buku.
+2. Klik menu **IPL Tools → Deploy Pengeluaran {tahun} ke Website**, konfirmasi **Yes**.
+3. Apps Script push `src/data/expenses/{tahun}.json` ke `main` → Netlify deploy ulang.
 
 > Menu **IPL Tools** hanya muncul kalau Apps Script sudah ter-setup di spreadsheet
 > (Script Properties `GITHUB_TOKEN` + `GITHUB_REPO`, dan installable onEdit trigger).
@@ -174,9 +187,9 @@ Dipakai kalau Apps Script bermasalah, atau untuk data yang belum ada menunya
 (daftar warga masih manual):
 
 ```bash
-npm run convert:validated   # raw_data/IPL 2026 - Validated.csv  → src/data/validated.json
-npm run convert:expenses    # raw_data/IPL 2026 - Pengeluaran Rutin.csv → src/data/expenses.json
-npm run convert:residents   # CSV daftar warga → src/data/residents.json
+npm run convert:validated           # raw_data/Validated.csv → src/data/validated.json
+npm run convert:expenses -- 2027   # raw_data/Transaksi 2027.csv → src/data/expenses/2027.json
+npm run convert:residents           # CSV daftar warga → src/data/residents.json
 ```
 
 Download dulu CSV-nya dari Google Sheets ke `raw_data/`, jalankan script-nya,

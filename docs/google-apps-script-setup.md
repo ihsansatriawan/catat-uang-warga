@@ -62,7 +62,13 @@ The `onEditHandler` function needs an installable trigger (simple triggers can't
 ### Test auto-copy:
 1. Go to your raw data tab
 2. Find a row and set `validationStatus` to `Valid`
-3. Check the `Validated` tab — the row should appear at the bottom with all raw columns + parsed `B`, `Nomor rumah`, `Nama Pemilik`
+3. Check the `Validated` tab — the row should appear at the bottom with all raw columns + parsed `B`, `Nomor rumah`, `Nama Pemilik`, and `Tahun IPL` (default `2027`)
+
+> Tab `Validated` wajib punya kolom **`Tahun IPL`** di kolom I. Isi eksplisit `2026`
+> untuk semua baris 2026. Baris baru otomatis dapat `2027`; kalau setoran warga untuk
+> tunggakan tahun lain atau campuran, ubah/pecah barisnya di Validated (Raw Data tetap
+> satu baris). Tab `Transaksi` lama di-rename jadi `Transaksi 2026`, lalu buat
+> `Transaksi 2027`.
 
 ### Test deploy:
 1. Reload the Google Sheet (to load the custom menu)
@@ -96,8 +102,10 @@ The `onEditHandler` function needs an installable trigger (simple triggers can't
 2. Review new form submissions in raw tab
 3. Check bukti bayar (screenshot) for each entry
 4. Set `validationStatus` to `Valid` or `Invalid` — valid entries auto-copy to Validated tab
-5. When done reviewing, click **IPL Tools** → **Deploy Data ke Website**
-6. Site updates automatically via Netlify
+5. Cek `Tahun IPL` di Validated (default tahun berjalan); split baris kalau setoran lintas tahun
+6. When done reviewing, click **IPL Tools** → **Deploy Data ke Website**
+7. Site updates automatically via Netlify
 
-For expenses: fill the **Transaksi** tab (Rutin in columns A–C, Insidental in
-columns E–I), then click **IPL Tools** → **Deploy Pengeluaran ke Website**.
+For expenses: fill the **Transaksi {tahun}** tab (Rutin in columns A–C, Insidental in
+columns E–I), then click **IPL Tools** → **Deploy Pengeluaran {tahun} ke Website**
+(mis. `Transaksi 2027` → `Deploy Pengeluaran 2027` → `src/data/expenses/2027.json`).

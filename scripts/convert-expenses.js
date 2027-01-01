@@ -5,8 +5,34 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const DEFAULT_SRC = path.resolve(__dirname, '../raw_data/IPL 2026 - Transaksi.csv')
-const DEFAULT_DEST = path.resolve(__dirname, '../src/data/expenses.json')
+function defaultSourcePath(year) {
+  const candidates = [
+    path.resolve(__dirname, `../raw_data/Transaksi ${year}.csv`),
+    path.resolve(__dirname, `../raw_data/IPL ${year} - Transaksi.csv`),
+    path.resolve(__dirname, `../raw_data/IPL ${year} - Pengeluaran Rutin.csv`),
+  ]
+  return candidates.find((p) => fs.existsSync(p)) || candidates[0]
+}
+
+function resolveArgs(argv) {
+  const args = argv.slice(2)
+  let year = new Date().getFullYear()
+  let srcArg
+  let destArg
+  if (/^\d{4}$/.test(args[0] || '')) {
+    year = Number(args[0])
+    srcArg = args[1]
+    destArg = args[2]
+  } else {
+    srcArg = args[0]
+    destArg = args[1]
+  }
+  return {
+    year,
+    src: srcArg ? path.resolve(srcArg) : defaultSourcePath(year),
+    dest: destArg ? path.resolve(destArg) : path.resolve(__dirname, `../src/data/expenses/${year}.json`),
+  }
+}
 
 function readFileUtf8(p) {
   const raw = fs.readFileSync(p, 'utf8')
@@ -65,8 +91,13 @@ function parseDateString(s) {
 }
 
 function main() {
-  const src = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_SRC
-  const dest = process.argv[3] ? path.resolve(process.argv[3]) : DEFAULT_DEST
+  const { year, src, dest } = resolveArgs(process.argv)
+
+  if (!fs.existsSync(src)) {
+    console.error(`CSV not found: ${src}`)
+    console.error('Usage: node scripts/convert-expenses.js [year] [src] [dest]')
+    process.exit(1)
+  }
 
   const csv = readFileUtf8(src)
   const rows = parseCSV(csv)
@@ -130,7 +161,7 @@ function main() {
 
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   fs.writeFileSync(dest, JSON.stringify(result, null, 2) + '\n', 'utf8')
-  console.log(`Wrote ${rutin.length} rutin + ${insidental.length} insidental records to ${dest}`)
+  console.log(`Wrote ${year}: ${rutin.length} rutin + ${insidental.length} insidental records to ${dest}`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

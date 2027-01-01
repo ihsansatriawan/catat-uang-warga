@@ -2,8 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const DEFAULT_SRC = '/Users/ihsansatriawan/Projects/personal/catat-uang-warga/raw_data/IPL 2026 - Validated.csv';
-const DEFAULT_DEST = '/Users/ihsansatriawan/Projects/personal/catat-uang-warga/src/data/validated.json';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const DEFAULT_SRC = path.resolve(__dirname, '../raw_data/Validated.csv');
+const DEFAULT_DEST = path.resolve(__dirname, '../src/data/validated.json');
 
 function readFileUtf8(p) {
   const raw = fs.readFileSync(p, 'utf8');
@@ -86,6 +89,14 @@ function extractBlokNomor(combined) {
   return { blok: m[1].toUpperCase(), nomorRumah: String(parseInt(m[2], 10)) };
 }
 
+function resolveTahunIpl(rawTahun, iso) {
+  const explicit = toIntAmount(rawTahun);
+  if (explicit) return explicit;
+  const year = iso ? parseInt(iso.slice(0, 4), 10) : 0;
+  // Data lama (termasuk setoran 31 Des 2025 untuk 2026) dianggap 2026.
+  return year >= 2027 ? year : 2026;
+}
+
 function transform(rows) {
   const out = [];
   for (const r of rows) {
@@ -96,12 +107,14 @@ function transform(rows) {
       blok = blok || fb.blok;
       nomor = nomor || fb.nomorRumah;
     }
+    const timestamp = toIsoWIBFromDDMMYYYY(r['Timestamp']);
     const item = {
-      timestamp: toIsoWIBFromDDMMYYYY(r['Timestamp']),
+      timestamp,
       blok,
       nomorRumah: String(nomor || ''),
       namaPemilik: r['Nama Pemilik'] || '',
-      jumlahPembayaran: toIntAmount(r['Jumlah Pembayaran'])
+      jumlahPembayaran: toIntAmount(r['Jumlah Pembayaran']),
+      tahunIpl: resolveTahunIpl(r['Tahun IPL'], timestamp)
     };
     if (item.blok && item.nomorRumah) out.push(item);
   }
@@ -120,7 +133,6 @@ function main() {
   console.log(`Wrote ${data.length} records to ${dest}`);
 }
 
-const __filename = fileURLToPath(import.meta.url);
 if (process.argv[1] === __filename) {
   main();
 }

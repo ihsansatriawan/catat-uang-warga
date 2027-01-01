@@ -1,6 +1,9 @@
 # Pembayaran Lintas Tahun (Multi-Year / Advance Payment) — Plan Opsi B
 
-> **Status:** Belum dikerjakan. Persiapan untuk transisi ke IPL 2027.
+> **Status:** Digantikan (2 Jan 2027). Model yang diimplementasikan: satu spreadsheet
+> jalan terus + kolom `Tahun IPL` di tab Validated + split manual untuk setoran lintas
+> tahun; pengeluaran disimpan per tahun di `src/data/expenses/{tahun}.json`. Dokumen
+> ini disimpan sebagai riwayat.
 > **Konteks:** Opsi A sudah diimplementasi (lihat `helpers.js` → `saldoLebih`/`bulanMaju`
 > dan badge saldo di `DashboardView.jsx`). Opsi A hanya *menampilkan* kelebihan bayar
 > sebagai saldo; ia belum memisahkan uang itu ke periode tahun yang berbeda. Dokumen ini

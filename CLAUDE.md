@@ -2,7 +2,7 @@ Always use Context7 MCP when I need library/API documentation, code generation, 
 
 # Project: catat-uang-warga
 
-Web app for residents to check their IPL (housing fee) payment status for 2026.
+Web app for residents to check their IPL (housing fee) payment status for 2026 and 2027.
 
 ## Stack
 - React 19 + Vite
@@ -23,9 +23,12 @@ Web app for residents to check their IPL (housing fee) payment status for 2026.
 - `/rekap-lomba` — RekapLombaView: reads lomba data back via Apps Script `doGet?form=lomba` (no WhatsApp), per-lomba and per-house breakdown
 
 ## Key Files
-- `src/data/validated.json` — source of truth for all transactions (flat array under `data`, with top-level `lastUpdate`)
+- `src/data/validated.json` — source of truth for all Setoran across years (flat array under `data`, each record has `tahunIpl`, top-level `lastUpdate`)
 - `src/data/residents.json` — master registry of all residents (blok, nomorRumah, namaPemilik)
-- `src/data/helpers.js` — data access functions
+- `src/data/tahun.js` — per-year config: available years, monthly tariff, optional per-house tariff override, excluded houses (`TANPA_TAGIHAN`), default year (WIB)
+- `src/data/helpers.js` — data access functions (year-aware)
+- `src/hooks/useTahun.js` — `?tahun=` URL param state
+- `src/components/TahunSwitcher.jsx` — year selector pill
 - `src/data/constants.js` — block colors (BLOCK_COLORS, BLOCK_COLORS_UNSELECTED, BLOCK_BAR_COLORS)
 - `src/utils/tracking.js` — Umami analytics wrapper (`trackEvent`)
 - `src/components/HomePage.jsx` — search form + result (SearchView + DashboardView combined)
@@ -43,28 +46,28 @@ Web app for residents to check their IPL (housing fee) payment status for 2026.
 - `src/components/RekapLombaView.jsx` — lomba recap: peserta per lomba (flat list or grouped by age band via the "Tampilkan" toggle), per rumah, belum daftar, and the pentas seni rundown
 - `scripts/convert-validated.js` — converts raw CSV export to `validated.json`
 - `scripts/convert-residents.js` — converts resident CSV to `residents.json`
-- `src/data/expenses.json` — expense data (rutin + insidental, with summary)
-- `src/components/ExpensesView.jsx` — expense transparency page
-- `scripts/convert-expenses.js` — converts expense CSV to `expenses.json`
+- `src/data/expenses/2026.json`, `src/data/expenses/2027.json` — expense data per Tahun Buku (rutin + insidental, with summary)
+- `src/components/ExpensesView.jsx` — expense transparency page (year-aware)
+- `scripts/convert-expenses.js` — converts yearly expense CSV to `src/data/expenses/{tahun}.json`
 
 ## Helper Functions (`src/data/helpers.js`)
-- `getResident(blok, nomorRumah)` — single resident with transactions
-- `getAllResidents()` — all residents with payment stats from `residents.json`
-- `getBlockLeaderboard()` — blocks ranked by `collectionPct` (% of total expected revenue collected); now only used by the broadcast message
-- `getCurrentMonthNumber(now?)` — current month (1–12, WIB) for the IPL year; 0 before 2026, 12 after
+- `getResident(blok, nomorRumah, tahun?)` — single resident for a Tahun IPL (returns `dikecualikan: true` when house has no Tagihan that year)
+- `getAllResidents(tahun?)` — all billed residents for a Tahun IPL with payment stats
+- `getBlockLeaderboard(tahun?)` — blocks ranked by `collectionPct` using per-house annual targets; used by broadcast
+- `getCurrentMonthNumber(tahun?, now?)` — current month (1–12, WIB) relative to a Tahun IPL; 0 before, 12 after
 - `getHouseStatus(resident, currentMonth?)` — `lengkap` (12 bln) / `sesuai` (monthsPaid ≥ current month) / `belumSesuai` / `belum`
-- `getComplexSummary()` — totals, `collectionPct`, `expectedPct`, status counts for the leaderboard page
-- `getHousesByBlock()` — houses grouped per block (A–F) with `status`, sorted by house number
-- `getHouseLeaderboard(blok?)` — houses sorted by `completionPct`, optionally filtered by block (used by broadcast)
-- `generateBroadcastMessage()` — WhatsApp-formatted IPL report string
+- `getComplexSummary(tahun?, now?)` — totals, `collectionPct`, `expectedPct`, status counts for the leaderboard page
+- `getHousesByBlock(tahun?, now?)` — houses grouped per block (A–F) with `status`, sorted by house number
+- `getHouseLeaderboard(blok?, tahun?)` — houses sorted by `completionPct`, optionally filtered by block
+- `generateBroadcastMessage(tahun?)` — WhatsApp-formatted IPL report string
 - `getAttendanceHouses(blok?)` — house list used by the RSVP/lomba forms
 - `getResidentName(blok, nomorRumah)` — owner name lookup from `residents.json`
 - `getAvailableBlocks()` — returns `['A','B','C','D','E','F']`
 - `getLastUpdated()` — returns `lastUpdate` from `validated.json`
 - `formatRupiah(amount)` — formats number as IDR currency
-- `getExpenses()` — returns parsed `expenses.json` (rutin, insidental, summary)
-- `getExpenseCategories()` — returns unique kategori list from insidental data
-- `generateExpenseBroadcastMessage()` — WhatsApp-formatted expense report string
+- `getExpenses(tahun?)` — returns parsed `expenses/{tahun}.json` (empty structure if none)
+- `getExpenseCategories(tahun?)` — returns unique kategori list from insidental data
+- `generateExpenseBroadcastMessage(tahun?)` — WhatsApp-formatted expense report string
 
 ## Data Schema (`validated.json`)
 Each record in `data[]`:
@@ -74,27 +77,29 @@ Each record in `data[]`:
   "blok": "A",
   "nomorRumah": "1",
   "namaPemilik": "Name",
-  "jumlahPembayaran": 250000
+  "jumlahPembayaran": 250000,
+  "tahunIpl": 2026
 }
 ```
+`tahunIpl` is the Tahun IPL (tagihan) column from Validated; `timestamp` is Tahun Buku (kas).
 Fields `email` and `buktiTransfer` are intentionally excluded from the public JSON.
 
 ## Scripts
 ```bash
 npm run dev               # start dev server
 npm run build             # production build
-npm run convert:validated # convert raw_data/IPL 2026 - Validated.csv → src/data/validated.json
-npm run convert:residents # convert resident CSV → src/data/residents.json
-npm run convert:expenses       # convert raw_data/IPL 2026 - Pengeluaran Rutin.csv → src/data/expenses.json
+npm run convert:validated           # convert raw_data/Validated.csv → src/data/validated.json
+npm run convert:residents           # convert resident CSV → src/data/residents.json
+npm run convert:expenses -- 2027   # convert raw_data/Transaksi 2027.csv → src/data/expenses/2027.json
 ```
 
 ## Constants
-- Monthly IPL: Rp 250,000
-- Annual target: Rp 3,000,000 (12 months)
+- Per-year config in `src/data/tahun.js`: monthly IPL default Rp 250,000, annual target 12 months
+- B-1 is excluded from Tagihan (rumah sengketa) for 2026 & 2027 (`TANPA_TAGIHAN`); C-10 remains billed
 - Blocks: A, B, C, D, E, F (up to 15 houses each)
 
 ## Block Ranking Logic
-Blocks are ranked by **collection percentage** (`collectionPct`): ratio of total payments collected to total expected (totalHouses × ANNUAL_TARGET), capped at 100%. This rewards partial payments — a block where many residents pay partially ranks higher than one where only a few pay in full.
+Blocks are ranked by **collection percentage** (`collectionPct`): ratio of total payments collected to total expected (sum of per-house annual targets), capped at 100%. This rewards partial payments — a block where many residents pay partially ranks higher than one where only a few pay in full.
 
 ## Analytics
 Umami analytics via `src/utils/tracking.js`. Call `trackEvent(name, data)` — no-ops if `window.umami` is undefined.
@@ -107,7 +112,7 @@ second `doPost` silently overwrites the first.
 
 | Spreadsheet | Script | Tabs | Env var |
 | --- | --- | --- | --- |
-| IPL | `scripts/google-apps-script/Code.gs` | Raw Data, Validated, Transaksi, Kehadiran | `VITE_ATTENDANCE_ENDPOINT` |
+| IPL | `scripts/google-apps-script/Code.gs` | Raw Data, Validated, Transaksi 2026, Transaksi 2027, Kehadiran | `VITE_ATTENDANCE_ENDPOINT` |
 | Lomba | `scripts/google-apps-script/Lomba.gs` | Lomba (auto-created) | `VITE_LOMBA_ENDPOINT` |
 
 `VITE_LOMBA_ENDPOINT` has **no fallback** — if unset the lomba form refuses to

@@ -3,15 +3,18 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Copy, Check, Send } from 'lucide-react'
 import { generateBroadcastMessage, getLastUpdated } from '../data/helpers'
 import { trackEvent } from '../utils/tracking'
+import { useTahun } from '../hooks/useTahun'
+import TahunSwitcher from './TahunSwitcher'
 
 export default function BroadcastView() {
   const [copied, setCopied] = useState(false)
+  const [tahun, setTahun] = useTahun()
 
   useEffect(() => {
     trackEvent('open_broadcast')
   }, [])
 
-  const message = useMemo(() => generateBroadcastMessage(), [])
+  const message = useMemo(() => generateBroadcastMessage(tahun), [tahun])
   const lastUpdated = useMemo(() => {
     const raw = getLastUpdated()
     if (!raw) return null
@@ -76,6 +79,10 @@ export default function BroadcastView() {
       <div className="flex-1 overflow-y-auto safe-x">
         <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
 
+          <div className="flex justify-end animate-slide-up stagger-1">
+            <TahunSwitcher tahun={tahun} onChange={setTahun} />
+          </div>
+
           {/* WhatsApp preview card */}
           <div className="bg-white border-2 border-slate-dark rounded-3xl shadow-hard overflow-hidden animate-slide-up stagger-1">
             <div className="px-5 py-4 border-b-2 border-slate-dark flex items-center gap-2">
@@ -134,7 +141,7 @@ export default function BroadcastView() {
             </button>
 
             <Link
-              to="/leaderboard"
+              to={`/leaderboard?tahun=${tahun}`}
               className="font-body text-sm text-slate-dark/50 hover:text-slate-dark transition-colors"
             >
               Lihat Kondisi IPL →

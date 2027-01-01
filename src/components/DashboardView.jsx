@@ -3,13 +3,15 @@ import { ArrowLeft, CheckCircle, XCircle, Receipt, Image, Calendar, MessageCircl
 import { formatRupiah, getLastUpdated } from '../data/helpers'
 import { trackEvent } from '../utils/tracking'
 import ProofModal from './ProofModal'
+import TahunSwitcher from './TahunSwitcher'
 
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
 const MONTH_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 
-export default function DashboardView({ resident, onBack }) {
+export default function DashboardView({ resident, tahun, onChangeTahun, onBack }) {
   const [showProof, setShowProof] = useState(false)
   const [copied, setCopied] = useState(false)
+  const tahunIpl = tahun ?? resident.tahun
 
   const handleShare = async () => {
     const shareData = {
@@ -34,7 +36,9 @@ export default function DashboardView({ resident, onBack }) {
     trackEvent('view_dashboard', { blok: resident.blok, nomorRumah: resident.nomorRumah })
   }, [resident.blok, resident.nomorRumah])
 
-  const progressPct = Math.min(100, Math.round((resident.totalPaid / resident.annualTarget) * 100))
+  const progressPct = resident.annualTarget > 0
+    ? Math.min(100, Math.round((resident.totalPaid / resident.annualTarget) * 100))
+    : 0
 
   const monthsTotal = resident.monthsTotal ?? 12
   const monthsPaid = resident.monthsPaid ?? Math.min(monthsTotal, Math.floor(resident.totalPaid / (resident.monthlyIpl ?? 250000)))
@@ -88,15 +92,21 @@ export default function DashboardView({ resident, onBack }) {
         {/* Status badge in top bar */}
         <span className={`
           font-heading font-extrabold text-xs px-2.5 py-1 rounded-full border-2 border-slate-dark shadow-hard-sm
-          ${resident.isLunas ? 'bg-green text-white' : monthsPaid > 0 ? 'bg-violet text-white' : 'bg-pink text-white'}
+          ${resident.dikecualikan ? 'bg-cream text-slate-dark' : resident.isLunas ? 'bg-green text-white' : monthsPaid > 0 ? 'bg-violet text-white' : 'bg-pink text-white'}
         `}>
-          {resident.isLunas ? 'LUNAS' : monthsPaid > 0 ? `${monthsPaid}/${monthsTotal} BLN` : 'BELUM'}
+          {resident.dikecualikan ? 'DIKECUALIKAN' : resident.isLunas ? 'LUNAS' : monthsPaid > 0 ? `${monthsPaid}/${monthsTotal} BLN` : 'BELUM'}
         </span>
       </div>
 
       {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto safe-x">
         <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
+
+          {onChangeTahun && (
+            <div className="flex justify-end animate-slide-up stagger-1">
+              <TahunSwitcher tahun={tahunIpl} onChange={onChangeTahun} />
+            </div>
+          )}
 
           {/* Resident hero card */}
           <div className="bg-white border-2 border-slate-dark rounded-3xl shadow-hard p-5 animate-slide-up stagger-1">
@@ -119,9 +129,9 @@ export default function DashboardView({ resident, onBack }) {
               </div>
               <div className={`
                 flex-shrink-0 mt-0.5
-                ${resident.isLunas ? 'text-green' : 'text-pink'}
+                ${resident.dikecualikan ? 'text-slate-dark/30' : resident.isLunas ? 'text-green' : 'text-pink'}
               `}>
-                {resident.isLunas
+                {resident.isLunas || resident.dikecualikan
                   ? <CheckCircle size={24} strokeWidth={2.5} />
                   : <XCircle size={24} strokeWidth={2.5} />
                 }
@@ -130,6 +140,17 @@ export default function DashboardView({ resident, onBack }) {
 
             {/* Progress section */}
             <div className="mt-4 pt-4 border-t-2 border-slate-dark/10">
+              {resident.dikecualikan ? (
+                <div className="space-y-2">
+                  <p className="font-heading font-bold text-base text-slate-dark">
+                    Rumah ini dikecualikan dari tagihan IPL {tahunIpl}
+                  </p>
+                  <p className="font-body text-sm text-slate-dark/60">
+                    Tidak ada target tagihan tahunan untuk rumah ini.
+                  </p>
+                </div>
+              ) : (
+                <>
               <div className="flex items-end justify-between mb-2">
                 <div>
                   <p className="font-heading font-extrabold text-xl text-slate-dark">
@@ -139,7 +160,7 @@ export default function DashboardView({ resident, onBack }) {
                     dari {formatRupiah(resident.annualTarget)} target tahunan
                   </p>
                   <span className="inline-flex items-center gap-1 bg-violet/10 text-violet font-body text-xs font-semibold rounded-full px-2.5 py-0.5 mt-1">
-                    💡 Rp 250.000/bulan × 12 bulan
+                    💡 {formatRupiah(resident.monthlyIpl)}/bulan × {monthsTotal} bulan
                   </span>
                 </div>
                 <span className={`
@@ -204,7 +225,7 @@ export default function DashboardView({ resident, onBack }) {
 
               {resident.isLunas && (
                 <p className="font-body text-xs text-green font-semibold mt-3">
-                  🎉 Lunas penuh — Januari s/d Desember 2026
+                  🎉 Lunas penuh — Januari s/d Desember {tahunIpl}
                 </p>
               )}
               {resident.isLunas && resident.saldoLebih > 0 && (
@@ -213,7 +234,7 @@ export default function DashboardView({ resident, onBack }) {
                   <p className="font-body text-xs text-slate-dark/70 font-semibold">
                     Kelebihan bayar <span className="text-green font-extrabold">{formatRupiah(resident.saldoLebih)}</span>
                     {resident.bulanMaju > 0 && (
-                      <> — jadi saldo ± <span className="text-green font-extrabold">{resident.bulanMaju} bulan</span> untuk IPL 2027</>
+                      <> — jadi saldo ± <span className="text-green font-extrabold">{resident.bulanMaju} bulan</span> untuk IPL {tahunIpl + 1}</>
                     )}
                   </p>
                 </div>
@@ -227,7 +248,9 @@ export default function DashboardView({ resident, onBack }) {
               )}
               {!resident.isLunas && monthsPaid === 0 && (
                 <p className="font-body text-xs text-pink font-semibold mt-3">
-                  Belum ada bulan yang terbayar untuk 2026
+                  {resident.totalPaid > 0
+                    ? `Sudah terbayar ${formatRupiah(resident.totalPaid)} — belum genap 1 bulan untuk ${tahunIpl}`
+                    : `Belum ada bulan yang terbayar untuk ${tahunIpl}`}
                 </p>
               )}
 
@@ -238,6 +261,8 @@ export default function DashboardView({ resident, onBack }) {
                     Terakhir diperbarui: <span className="font-semibold text-slate-dark/60">{lastUpdateText}</span>
                   </p>
                 </div>
+              )}
+                </>
               )}
             </div>
           </div>
@@ -277,19 +302,21 @@ export default function DashboardView({ resident, onBack }) {
             </div>
             <div className={`
               border-2 border-slate-dark rounded-2xl shadow-hard-sm p-4
-              ${resident.isLunas ? 'bg-green/10' : monthsPaid > 0 ? 'bg-violet/10' : 'bg-pink/10'}
+              ${resident.dikecualikan ? 'bg-cream' : resident.isLunas ? 'bg-green/10' : monthsPaid > 0 ? 'bg-violet/10' : 'bg-pink/10'}
             `}>
-              {resident.isLunas
-                ? <CheckCircle size={18} strokeWidth={2.5} className="text-green mb-2" />
-                : monthsPaid > 0
-                  ? <Calendar size={18} strokeWidth={2.5} className="text-violet mb-2" />
-                  : <XCircle size={18} strokeWidth={2.5} className="text-pink mb-2" />
+              {resident.dikecualikan
+                ? <CheckCircle size={18} strokeWidth={2.5} className="text-slate-dark/40 mb-2" />
+                : resident.isLunas
+                  ? <CheckCircle size={18} strokeWidth={2.5} className="text-green mb-2" />
+                  : monthsPaid > 0
+                    ? <Calendar size={18} strokeWidth={2.5} className="text-violet mb-2" />
+                    : <XCircle size={18} strokeWidth={2.5} className="text-pink mb-2" />
               }
-              <p className={`font-heading font-extrabold text-lg leading-tight ${resident.isLunas ? 'text-green' : monthsPaid > 0 ? 'text-violet' : 'text-pink'}`}>
-                {resident.isLunas ? 'LUNAS' : monthsPaid > 0 ? `${monthsPaid}/${monthsTotal} bln` : 'BELUM'}
+              <p className={`font-heading font-extrabold text-lg leading-tight ${resident.dikecualikan ? 'text-slate-dark/50' : resident.isLunas ? 'text-green' : monthsPaid > 0 ? 'text-violet' : 'text-pink'}`}>
+                {resident.dikecualikan ? 'DIKECUALIKAN' : resident.isLunas ? 'LUNAS' : monthsPaid > 0 ? `${monthsPaid}/${monthsTotal} bln` : 'BELUM'}
               </p>
               <p className="font-body text-xs text-slate-dark/50 mt-0.5">
-                {resident.isLunas ? 'status IPL' : monthsPaid > 0 ? 'sudah terbayar' : 'status IPL'}
+                {resident.dikecualikan ? 'tidak ditagih' : resident.isLunas ? 'status IPL' : monthsPaid > 0 ? 'sudah terbayar' : 'status IPL'}
               </p>
             </div>
           </div>

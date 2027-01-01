@@ -11,7 +11,13 @@
  *   Timestamp | Email address | Blok dan Nomor Rumah | Jumlah Pembayaran | Unggah Bukti Transfer Pembayaran IPL-2026 | validationStatus
  *
  * Validated tab columns:
- *   Timestamp | Email address | Blok dan Nomor Rumah | Jumlah Pembayaran | Unggah Bukti Transfer Pembayaran IPL-2026 | B | Nomor rumah | Nama Pemilik
+ *   Timestamp | Email address | Blok dan Nomor Rumah | Jumlah Pembayaran | Unggah Bukti Transfer Pembayaran IPL-2026 | B | Nomor rumah | Nama Pemilik | Tahun IPL
+ *
+ * Satu spreadsheet dipakai lintas tahun. Kolom "Tahun IPL" diisi manual (baris 2026 = 2026,
+ * baris baru default 2027). Baris yang tahun tagihannya lintas tahun dipecah manual di
+ * Validated; Raw Data tidak pernah diedit.
+ *
+ * Expenses tab per tahun: "Transaksi 2026", "Transaksi 2027", dst.
  */
 
 // ---------------------------------------------------------------------------
@@ -37,6 +43,9 @@ var CONFIG = {
   VALIDATED_BLOK_HEADER: 'B',
   VALIDATED_NOMOR_HEADER: 'Nomor rumah',
   VALIDATED_NAMA_HEADER: 'Nama Pemilik',
+  VALIDATED_TAHUN_IPL_HEADER: 'Tahun IPL',
+  // Baris baru hasil validasi default untuk Tahun IPL ini
+  DEFAULT_TAHUN_IPL: 2027,
   // GitHub target
   FILE_PATH: 'src/data/validated.json',
   BRANCH: 'main'
@@ -47,8 +56,9 @@ var CONFIG = {
 // ---------------------------------------------------------------------------
 
 var EXPENSES_CONFIG = {
-  TAB: 'Transaksi',
-  FILE_PATH: 'src/data/expenses.json',
+  TAB_PREFIX: 'Transaksi ',
+  LEGACY_TAB: 'Transaksi',
+  FILE_PATH_TEMPLATE: 'src/data/expenses/{year}.json',
   // Tabel Rutin (left): columns A, B, C (Keterangan, Masuk, Keluar)
   RUTIN_KETERANGAN_COL: 1,
   RUTIN_MASUK_COL: 2,
@@ -70,7 +80,8 @@ function onOpen() {
     .createMenu('IPL Tools')
     .addItem('Deploy Data ke Website', 'deployToSite')
     .addSeparator()
-    .addItem('Deploy Pengeluaran ke Website', 'deployExpensesToSite')
+    .addItem('Deploy Pengeluaran 2026 ke Website', 'deployExpenses2026')
+    .addItem('Deploy Pengeluaran 2027 ke Website', 'deployExpenses2027')
     .addToUi();
 }
 
@@ -209,15 +220,25 @@ function onEditHandler(e) {
   var combined = combinedIdx !== -1 ? String(rowData[combinedIdx]) : '';
   var parsed = parseBlokNomorNama(combined);
 
-  // Append parsed columns: B, Nomor rumah, Nama Pemilik
+  // Append parsed columns: B, Nomor rumah, Nama Pemilik, Tahun IPL (default)
   copyValues.push(parsed.blok);
   copyValues.push(parsed.nomorRumah);
   copyValues.push(parsed.namaPemilik);
+  copyValues.push(CONFIG.DEFAULT_TAHUN_IPL);
 
   // Append to Validated tab
   var validatedSheet = e.range.getSheet().getParent().getSheetByName(CONFIG.VALIDATED_TAB);
   if (!validatedSheet) {
     SpreadsheetApp.getUi().alert('Tab "' + CONFIG.VALIDATED_TAB + '" not found.');
+    return;
+  }
+  var validatedHeaders = validatedSheet
+    .getRange(1, 1, 1, Math.max(validatedSheet.getLastColumn(), 9))
+    .getValues()[0];
+  if (validatedHeaders.indexOf(CONFIG.VALIDATED_TAHUN_IPL_HEADER) === -1) {
+    SpreadsheetApp.getUi().alert(
+      'Kolom "' + CONFIG.VALIDATED_TAHUN_IPL_HEADER + '" belum ada di tab ' + CONFIG.VALIDATED_TAB + ' (kolom I).'
+    );
     return;
   }
 
@@ -282,6 +303,7 @@ function buildValidatedJson() {
     nomorRumah: headers.indexOf(CONFIG.VALIDATED_NOMOR_HEADER),
     namaPemilik: headers.indexOf(CONFIG.VALIDATED_NAMA_HEADER),
     jumlahPembayaran: headers.indexOf('Jumlah Pembayaran'),
+    tahunIpl: headers.indexOf(CONFIG.VALIDATED_TAHUN_IPL_HEADER),
     combined: headers.indexOf(CONFIG.COMBINED_FIELD)
   };
 
@@ -304,6 +326,13 @@ function buildValidatedJson() {
     var jumlahPembayaran = colIdx.jumlahPembayaran !== -1 ? toIntAmount(row[colIdx.jumlahPembayaran]) : 0;
     var timestamp = colIdx.timestamp !== -1 ? toIsoWIB(row[colIdx.timestamp]) : null;
 
+    var tahunIpl = colIdx.tahunIpl !== -1 ? toIntAmount(row[colIdx.tahunIpl]) : 0;
+    if (!tahunIpl) {
+      // Fallback kalau kolom Tahun IPL kosong: data sebelum 2027 dianggap 2026.
+      var tsYear = timestamp ? parseInt(timestamp.slice(0, 4), 10) : 0;
+      tahunIpl = tsYear >= 2027 ? tsYear : (tsYear ? 2026 : CONFIG.DEFAULT_TAHUN_IPL);
+    }
+
     if (!blok || !nomorRumah || nomorRumah === 'NaN') continue;
 
     data.push({
@@ -311,7 +340,8 @@ function buildValidatedJson() {
       blok: blok,
       nomorRumah: nomorRumah,
       namaPemilik: namaPemilik,
-      jumlahPembayaran: jumlahPembayaran
+      jumlahPembayaran: jumlahPembayaran,
+      tahunIpl: tahunIpl
     });
   }
 
@@ -453,10 +483,19 @@ function pushFileToGitHub(filePath, content) {
  * Reads the "Pengeluaran Rutin" tab and builds the expenses JSON object.
  * Parses two tables: Rutin (left, cols A-C) and Insidental (right, cols E-I).
  */
-function buildExpensesJson() {
+function getExpensesSheet(year) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(EXPENSES_CONFIG.TAB);
-  if (!sheet) throw new Error('Tab "' + EXPENSES_CONFIG.TAB + '" not found.');
+  var tabName = EXPENSES_CONFIG.TAB_PREFIX + year;
+  var sheet = ss.getSheetByName(tabName);
+  if (!sheet && Number(year) === 2026) {
+    sheet = ss.getSheetByName(EXPENSES_CONFIG.LEGACY_TAB);
+  }
+  if (!sheet) throw new Error('Tab "' + tabName + '" not found.');
+  return sheet;
+}
+
+function buildExpensesJson(year) {
+  var sheet = getExpensesSheet(year);
 
   var lastRow = sheet.getLastRow();
   var lastCol = sheet.getLastColumn();
@@ -558,30 +597,39 @@ function buildExpensesJson() {
  * Reads expense data, converts to JSON, pushes to GitHub.
  * Triggered from custom menu "IPL Tools > Deploy Pengeluaran ke Website".
  */
-function deployExpensesToSite() {
+function deployExpensesToSite(year) {
   var ui = SpreadsheetApp.getUi();
 
   var response = ui.alert(
-    'Deploy Pengeluaran',
-    'This will update the live site with current expense data. Continue?',
+    'Deploy Pengeluaran ' + year,
+    'This will update the live site with ' + year + ' expense data. Continue?',
     ui.ButtonSet.YES_NO
   );
   if (response !== ui.Button.YES) return;
 
   try {
-    var json = buildExpensesJson();
+    var json = buildExpensesJson(year);
     var jsonString = JSON.stringify(json, null, 2) + '\n';
+    var filePath = EXPENSES_CONFIG.FILE_PATH_TEMPLATE.replace('{year}', year);
 
-    pushFileToGitHub(EXPENSES_CONFIG.FILE_PATH, jsonString);
+    pushFileToGitHub(filePath, jsonString);
 
     SpreadsheetApp.getActiveSpreadsheet().toast(
-      'Expense data deployed successfully! (' + json.rutin.length + ' rutin, ' + json.insidental.length + ' insidental)',
+      'Expense data ' + year + ' deployed successfully! (' + json.rutin.length + ' rutin, ' + json.insidental.length + ' insidental)',
       'Deploy Complete',
       5
     );
   } catch (err) {
     ui.alert('Deploy failed: ' + err.message);
   }
+}
+
+function deployExpenses2026() {
+  deployExpensesToSite(2026);
+}
+
+function deployExpenses2027() {
+  deployExpensesToSite(2027);
 }
 
 // ---------------------------------------------------------------------------

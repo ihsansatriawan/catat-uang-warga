@@ -4,6 +4,8 @@ import { ArrowLeft, Activity, MessageCircle, ChevronRight } from 'lucide-react'
 import { getComplexSummary, getHousesByBlock, formatRupiah, getLastUpdated } from '../data/helpers'
 import { trackEvent } from '../utils/tracking'
 import { BLOCK_BAR_COLORS } from '../data/constants'
+import { useTahun } from '../hooks/useTahun'
+import TahunSwitcher from './TahunSwitcher'
 
 // "sesuai" disembunyikan di Desember karena identik dengan "lengkap".
 const STATUSES = [
@@ -21,13 +23,14 @@ const sameHouse = (a, b) => a && b && a.blok === b.blok && a.nomorRumah === b.no
 export default function LeaderboardView() {
     const [filter, setFilter] = useState(null)
     const [selected, setSelected] = useState(null)
+    const [tahun, setTahun] = useTahun()
 
     useEffect(() => {
         trackEvent('open_leaderboard')
     }, [])
 
-    const summary = getComplexSummary()
-    const blocks = getHousesByBlock()
+    const summary = getComplexSummary(tahun)
+    const blocks = getHousesByBlock(tahun)
     const { counts, currentMonth } = summary
     const visibleStatuses = STATUSES.filter((s) => s.key !== 'sesuai' || currentMonth < 12)
 
@@ -78,10 +81,15 @@ export default function LeaderboardView() {
 
                     {/* Title */}
                     <div className="px-1 animate-slide-up stagger-1">
-                        <h1 className="font-heading font-extrabold text-2xl leading-tight">Kondisi IPL 2026</h1>
-                        <p className="font-body text-sm text-slate-dark/50 mt-1">
-                            Gambaran pembayaran IPL seluruh komplek
-                        </p>
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <h1 className="font-heading font-extrabold text-2xl leading-tight">Kondisi IPL {tahun}</h1>
+                                <p className="font-body text-sm text-slate-dark/50 mt-1">
+                                    Gambaran pembayaran IPL seluruh komplek
+                                </p>
+                            </div>
+                            <TahunSwitcher tahun={tahun} onChange={setTahun} />
+                        </div>
                     </div>
 
                     {/* Complex summary */}
@@ -197,7 +205,7 @@ export default function LeaderboardView() {
                     {/* Selected house detail — sticks to the bottom so it's visible from any tile */}
                     {selected && (
                         <Link
-                            to={`/warga/${selected.blok}/${selected.nomorRumah}`}
+                            to={`/warga/${selected.blok}/${selected.nomorRumah}?tahun=${tahun}`}
                             className="sticky bottom-4 z-10 flex items-center gap-3 bg-white border-2 border-slate-dark rounded-2xl shadow-hard px-3 py-2.5 animate-pop-in"
                         >
                             <span
